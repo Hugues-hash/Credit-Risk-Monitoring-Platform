@@ -1,0 +1,48 @@
+table Dim_Geography
+	lineageTag: 607151dc-fd6e-4b89-a9dc-c999d6e62094
+
+	column geography_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f70b84b5-c9ce-425a-81d9-25fb6ad6e28d
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column addr_state
+		dataType: string
+		lineageTag: d4ffa3ee-323a-4222-8db6-6e8ce1c6f68b
+		summarizeBy: none
+		sourceColumn: addr_state
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column zip_code
+		dataType: string
+		lineageTag: e22e74aa-f641-44ee-b8cc-fdd3402ac2ca
+		summarizeBy: none
+		sourceColumn: zip_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Geography = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Dim_Geography"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

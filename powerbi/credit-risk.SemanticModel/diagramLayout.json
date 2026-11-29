@@ -1,0 +1,98 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 149.50400390625,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 404.28643883938145,
+            "y": 552.65130281214306
+          },
+          "nodeIndex": "Dim_Borrower",
+          "nodeLineageTag": "b6830ca3-fb03-4abd-9a75-c25b19bd20ea",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 50.095128256287467,
+            "y": 405.3576265993587
+          },
+          "nodeIndex": "Dim_Date",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 404.27742266795462,
+            "y": 0
+          },
+          "nodeIndex": "Dim_Geography",
+          "nodeLineageTag": "607151dc-fd6e-4b89-a9dc-c999d6e62094",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 32.660541351338907
+          },
+          "nodeIndex": "Dim_Loan",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 633.44669503590126,
+            "y": 187.80451303694105
+          },
+          "nodeIndex": "Dim_Status",
+          "nodeLineageTag": "ea691b70-4f86-4eaf-8d0f-8a6b7aa8d1f1",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 336.21660656848439,
+            "y": 198.13572625967726
+          },
+          "nodeIndex": "Fact_Loan_Performance",
+          "nodeLineageTag": "f8c0ea80-44de-4f0c-b95a-60f475ed2389",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 6
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 39.0625,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

@@ -1,12 +1,10 @@
 USE credit_risk_db;
 GO
 
--- Default rates, count-based and dollar-weighted, on CLOSED loans only (is_default IS NOT NULL).
--- One row per (dimension, segment). dimension = overall, grade, sub_grade, term_months, purpose, home_ownership.
--- Rates use 100e0 * ... (a FLOAT). This avoids integer division on is_default, and stops SQL Server
--- cutting decimal places when it divides two large DECIMAL sums.
--- maturity_rate_pct shows how much of the segment is closed: a low value means the default rate
--- is based on a small, early part of the segment and will usually rise as more loans close.
+-- Default rates (by count and by amount) on closed loans only
+-- One row per dimension and segment: overall, grade, sub_grade, term_months, purpose, home_ownership
+-- 100e0 makes the division decimal, otherwise SUM(is_default) / COUNT(is_default) gives 0
+-- maturity_rate_pct = share of loans already closed. Low value = rate not final yet
 CREATE OR ALTER VIEW analytics.vw_default_rates AS
 WITH loans AS (
     SELECT

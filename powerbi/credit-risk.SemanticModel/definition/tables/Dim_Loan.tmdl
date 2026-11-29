@@ -1,0 +1,79 @@
+table Dim_Loan
+	lineageTag: 8e5ff2e2-5fb7-4edb-861c-6f6f4f71ed99
+
+	column loan_dim_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 66b4bb25-bda1-45e4-9ab2-fccd952b753f
+		summarizeBy: none
+		sourceColumn: loan_dim_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column term_months
+		dataType: int64
+		formatString: 0
+		lineageTag: 3aa3dd68-b95b-40cd-8c37-3b1f1624a911
+		summarizeBy: none
+		sourceColumn: term_months
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column grade
+		dataType: string
+		lineageTag: 8b99c266-3b46-40ea-8140-7ac476b9b3cb
+		summarizeBy: none
+		sourceColumn: grade
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sub_grade
+		dataType: string
+		lineageTag: 49db8814-7949-4ce3-8793-0e67652c36d8
+		summarizeBy: none
+		sourceColumn: sub_grade
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column purpose
+		dataType: string
+		lineageTag: c4045aef-d7a5-4474-9ee0-86b44d9c6b62
+		summarizeBy: none
+		sourceColumn: purpose
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_type
+		dataType: string
+		lineageTag: 64040778-8d0e-4615-beae-d90ea2f29c33
+		summarizeBy: none
+		sourceColumn: application_type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Loan = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Dim_Loan"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

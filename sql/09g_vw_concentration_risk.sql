@@ -1,13 +1,9 @@
 USE credit_risk_db;
 GO
 
--- Concentration risk: how much of the book sits in each segment.
--- One row per (dimension, segment). dimension = addr_state, grade, grade_group, purpose, home_ownership.
--- grade_group has two segments, A-D and E-G, so the high-risk grades can be flagged together.
--- Shares add up to 100% within each dimension, for both exposure bases:
---   funded_share_pct = share of everything ever lent
---   active_share_pct = share of money still owed on open loans (used for the flags)
--- Flags come from analytics.risk_thresholds (09_analytics_schema.sql).
+-- Share of the book in each state, grade, grade group (A-D / E-G), purpose and home ownership
+--   funded_share_pct = share of all money lent
+--   active_share_pct = share of money still owed on open loans, compared with analytics.risk_thresholds
 CREATE OR ALTER VIEW analytics.vw_concentration_risk AS
 WITH loans AS (
     SELECT

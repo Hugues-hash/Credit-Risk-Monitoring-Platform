@@ -1,0 +1,415 @@
+table Fact_Loan_Performance
+	lineageTag: f8c0ea80-44de-4f0c-b95a-60f475ed2389
+
+	measure 'Total Loans' = COUNTROWS(Fact_Loan_Performance)
+		lineageTag: f974d310-5001-49ff-91e6-841b9c1b2477
+
+	column loan_fact_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff645a4e-38ef-43e5-b288-b072fe3bfeb6
+		summarizeBy: sum
+		sourceColumn: loan_fact_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 0cb3f32f-e940-4633-83eb-1f6868af97ee
+		summarizeBy: sum
+		sourceColumn: loan_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column borrower_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4ed2f206-6556-4ce8-9d49-3cd2d58105f0
+		summarizeBy: none
+		sourceColumn: borrower_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_dim_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e6442a19-6425-488f-9b1c-4624926d3680
+		summarizeBy: none
+		sourceColumn: loan_dim_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aa838902-420f-4128-98eb-c16ce5da44ad
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3830bd23-b25d-4850-9937-9b2aa64825d5
+		summarizeBy: none
+		sourceColumn: status_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f3e308c2-4701-446d-8eec-cf155d64dd37
+		summarizeBy: none
+		sourceColumn: issue_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_pymnt_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a2130bbc-af38-459a-b089-ee297800cc1f
+		summarizeBy: sum
+		sourceColumn: last_pymnt_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column next_pymnt_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9eda0ecb-22c8-4841-8079-7a5fd85c7d06
+		summarizeBy: sum
+		sourceColumn: next_pymnt_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_amnt
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 493aa089-5760-4dab-94e7-e0f09ad02374
+		summarizeBy: sum
+		sourceColumn: loan_amnt
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column funded_amnt
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 90809b37-58f1-4c1e-9983-a1fb719e0dfe
+		summarizeBy: sum
+		sourceColumn: funded_amnt
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column int_rate
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: bf612ed4-0c7c-41b3-a81d-3eb0af930c9b
+		summarizeBy: sum
+		sourceColumn: int_rate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column installment
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c7ae6474-5866-4391-9f72-da085f9bd0b0
+		summarizeBy: sum
+		sourceColumn: installment
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column annual_inc
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a8c7a1bf-49fb-4839-bca7-1058aab6224b
+		summarizeBy: sum
+		sourceColumn: annual_inc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column dti
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: ebc1186f-1328-431d-82d8-4374b43365b5
+		summarizeBy: sum
+		sourceColumn: dti
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column revol_util
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 520b4566-304c-4f33-94c9-c3936149850b
+		summarizeBy: sum
+		sourceColumn: revol_util
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column revol_bal
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 1c0a9e0e-2e54-4807-99c6-d79fa92114e9
+		summarizeBy: sum
+		sourceColumn: revol_bal
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column fico_score
+		dataType: double
+		lineageTag: 470cb827-eb5c-497d-924e-a0dbb4f91546
+		summarizeBy: sum
+		sourceColumn: fico_score
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column credit_history_months
+		dataType: int64
+		formatString: 0
+		lineageTag: e940c57f-f089-4390-8ede-6dc82aae175e
+		summarizeBy: sum
+		sourceColumn: credit_history_months
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column delinq_2yrs
+		dataType: double
+		lineageTag: 93fd76d5-98d1-4c22-94fe-b0340a16ef8e
+		summarizeBy: sum
+		sourceColumn: delinq_2yrs
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column inq_last_6mths
+		dataType: double
+		lineageTag: 58d0e7a2-4189-41e3-8fa3-2af83f95b4ac
+		summarizeBy: sum
+		sourceColumn: inq_last_6mths
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column open_acc
+		dataType: double
+		lineageTag: ef4cfc3e-3c2c-429f-935c-82968818cffb
+		summarizeBy: sum
+		sourceColumn: open_acc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_acc
+		dataType: double
+		lineageTag: b103f388-f428-4ebc-8759-b8c415395166
+		summarizeBy: sum
+		sourceColumn: total_acc
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column pub_rec
+		dataType: double
+		lineageTag: e23088e6-216a-49bc-a44c-978c54ef585c
+		summarizeBy: sum
+		sourceColumn: pub_rec
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column out_prncp
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a278adb3-5878-47c0-83d7-77ad9cfe51dc
+		summarizeBy: sum
+		sourceColumn: out_prncp
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column total_pymnt
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: f975af11-b756-4cf1-8866-99767fe015f0
+		summarizeBy: sum
+		sourceColumn: total_pymnt
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column total_rec_prncp
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 0b8790fa-db23-44ce-8936-6c5390a95585
+		summarizeBy: sum
+		sourceColumn: total_rec_prncp
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column total_rec_int
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 1fe8ff20-0049-477e-beb8-19531aa301ef
+		summarizeBy: sum
+		sourceColumn: total_rec_int
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column total_rec_late_fee
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 66eeca1d-1bfd-4b19-80ee-e73b93e36828
+		summarizeBy: sum
+		sourceColumn: total_rec_late_fee
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column recoveries
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 226e9a2e-b143-4543-ba15-8a4d301f0259
+		summarizeBy: sum
+		sourceColumn: recoveries
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column last_pymnt_amnt
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c20bf4f4-b48d-4396-94fc-0f24cf122c08
+		summarizeBy: sum
+		sourceColumn: last_pymnt_amnt
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column is_default
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e7b96df-e1eb-4394-9e0c-12f08dccc417
+		summarizeBy: sum
+		sourceColumn: is_default
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Fact_Loan_Performance = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Fact_Loan_Performance"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

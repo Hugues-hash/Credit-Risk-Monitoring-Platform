@@ -1,0 +1,76 @@
+table Dim_Date
+	lineageTag: f9c36895-8fbb-45a8-9167-28d63276ee2a
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 82dcd849-9874-4b6a-9958-f946f5e5ffaf
+		summarizeBy: none
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: 7630e55b-c217-47f7-ab1b-d11b5c992a50
+		summarizeBy: none
+		sourceColumn: full_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 92de82af-6add-4bde-baca-bc3f81203f90
+		summarizeBy: none
+		sourceColumn: month_num
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column year_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c283ff5-d58a-48be-a947-365be815120d
+		summarizeBy: none
+		sourceColumn: year_num
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column quarter_num
+		dataType: int64
+		formatString: 0
+		lineageTag: c12b2cbc-8c24-4a4f-ae8e-e2a62e53e0ce
+		summarizeBy: none
+		sourceColumn: quarter_num
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Dim_Date"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

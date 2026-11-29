@@ -1,17 +1,10 @@
 USE credit_risk_db;
 GO
 
--- Vintage curves: for each issue-year cohort, the share of ALL its loans that had defaulted
--- by each month on book (0 to 72). Lets cohorts be compared at the same age.
---
--- How the default month is found: the data is a single snapshot, so there is no default date.
--- We use the months from issue to the LAST PAYMENT as the default month (0 if the borrower
--- never paid). The actual charge-off comes a few months later, so the curves are shifted
--- slightly earlier than reality, but every cohort is shifted the same way.
---
--- A point is only shown when EVERY loan in the cohort is at least that old on the snapshot
--- date (the latest last_pymnt_date, 2019-03-01). Otherwise late-issued loans would pull the
--- curve down. So newer cohorts have shorter curves.
+-- Cumulative default rate for each issue year, by months since issue (0 to 72)
+-- There is no default date in the data, so the last payment date is used instead (0 if never paid)
+-- A month is shown only when every loan in that year is at least that old on 2019-03-01,
+-- so newer years have shorter curves
 CREATE OR ALTER VIEW analytics.vw_vintage_curves AS
 WITH snapshot AS (
     SELECT MAX(d.full_date) AS snapshot_date

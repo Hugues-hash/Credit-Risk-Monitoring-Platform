@@ -1,0 +1,60 @@
+table Dim_Borrower
+	lineageTag: b6830ca3-fb03-4abd-9a75-c25b19bd20ea
+
+	column borrower_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a63789d7-800c-4d33-8b49-c134d8764e31
+		summarizeBy: none
+		sourceColumn: borrower_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column emp_length
+		dataType: string
+		lineageTag: 6c6cb90b-6be3-4bde-9e6e-ff502b3961a4
+		summarizeBy: none
+		sourceColumn: emp_length
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column home_ownership
+		dataType: string
+		lineageTag: ee98569d-914d-4022-b724-2fb7d783355a
+		summarizeBy: none
+		sourceColumn: home_ownership
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column verification_status
+		dataType: string
+		lineageTag: 1fd4f1de-b245-402a-bd37-0aa4341eb2fc
+		summarizeBy: none
+		sourceColumn: verification_status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Borrower = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Dim_Borrower"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = IsHidden
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

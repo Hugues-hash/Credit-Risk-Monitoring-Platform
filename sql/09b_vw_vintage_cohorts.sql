@@ -1,11 +1,9 @@
 USE credit_risk_db;
 GO
 
--- Vintage (cohort) view: loans grouped by the quarter they were issued, split by grade.
--- One row per (issue_year, issue_quarter, grade). Counts and amounts can be added up across grades;
--- to combine the averages, weight them by originated_loans.
--- Newer cohorts (2017-2018) have low maturity rates, so their observed default rates are too low:
--- most of their loans are still open, and the ones that have closed early are mostly early payoffs.
+-- Loans grouped by issue quarter and grade
+-- Counts and amounts can be added across grades. Averages can't (weight them by originated_loans)
+-- 2017-2018 default rates are low because most of those loans are still open
 CREATE OR ALTER VIEW analytics.vw_vintage_cohorts AS
 WITH agg AS (
     SELECT
@@ -28,7 +26,7 @@ WITH agg AS (
 SELECT
     issue_year,
     issue_quarter,
-    CONCAT(issue_year, '-Q', issue_quarter) AS cohort,
+    CONCAT(issue_year, '-Q', issue_quarter) AS cohort,  -- A readable label like 2015-Q1 for chart axes.
     grade,
     originated_loans,
     funded_exposure,

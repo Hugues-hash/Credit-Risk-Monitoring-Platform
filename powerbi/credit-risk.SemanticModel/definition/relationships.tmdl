@@ -1,0 +1,44 @@
+relationship 1eeb1e46-8ca9-4671-b0a7-b1d464cb5f54
+	fromColumn: Fact_Loan_Performance.borrower_key
+	toColumn: Dim_Borrower.borrower_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ba82757f-3d31-4a31-bd8e-93c74375cbd4
+	fromColumn: Fact_Loan_Performance.issue_date_key
+	toColumn: Dim_Date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship f8416f5a-0cc9-47a6-b35c-fe285e768a37
+	isActive: false
+	fromColumn: Fact_Loan_Performance.last_pymnt_date_key
+	toColumn: Dim_Date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 4d587483-7ec6-4918-b06c-09d82b387310
+	isActive: false
+	fromColumn: Fact_Loan_Performance.next_pymnt_date_key
+	toColumn: Dim_Date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 319ff38f-853b-4ae6-9453-67166a5c53b4
+	fromColumn: Fact_Loan_Performance.geography_key
+	toColumn: Dim_Geography.geography_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ae11f74a-93b1-41c4-92ef-cd0ac6ee027b
+	fromColumn: Fact_Loan_Performance.loan_dim_key
+	toColumn: Dim_Loan.loan_dim_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ca8cf2a4-e513-4123-8cc5-c6a130c33eaa
+	fromColumn: Fact_Loan_Performance.status_key
+	toColumn: Dim_Status.status_key
+
+	annotation PBI_IsFromSource = FS
+

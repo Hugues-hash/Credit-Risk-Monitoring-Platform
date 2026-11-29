@@ -18,3 +18,8 @@ docs/notes-*.md
 
 # Claude Code local settings
 .claude/
+
+# Power BI: commit the .pbip project, not the .pbix or the local data cache
+powerbi/*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

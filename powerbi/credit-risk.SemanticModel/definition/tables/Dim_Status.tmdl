@@ -1,0 +1,48 @@
+table Dim_Status
+	lineageTag: ea691b70-4f86-4eaf-8d0f-8a6b7aa8d1f1
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c58f71d-0e8a-4402-bb7c-b26c431e3f0e
+		summarizeBy: none
+		sourceColumn: status_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_status
+		dataType: string
+		lineageTag: b4a340df-9324-480e-9e1d-46a4e8d00a95
+		summarizeBy: none
+		sourceColumn: loan_status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_group
+		dataType: string
+		lineageTag: 7dcba891-7732-4d3d-929b-42d694081828
+		summarizeBy: none
+		sourceColumn: status_group
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dim_Status = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Dim_Status"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
+	annotation PBI_ResultType = Table
+

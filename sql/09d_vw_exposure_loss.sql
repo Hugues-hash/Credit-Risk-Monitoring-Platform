@@ -1,19 +1,13 @@
 USE credit_risk_db;
 GO
 
--- Exposure and realised loss. One row per (issue_year, grade); add rows up for any total.
---
--- Three exposure views, never mixed up:
---   originated_exposure = everything ever lent (funded_amnt, all loans)
---   active_exposure     = money still owed on open loans (out_prncp where is_default IS NULL)
---   exposure_at_default = principal still owed when a loan defaulted (funded_amnt - total_rec_prncp)
---
--- Loss on defaulted loans (is_default = 1):
---   net_principal_loss          = exposure_at_default - recoveries
---   lgd_pct                     = net_principal_loss / exposure_at_default   (loss given default)
---   loss_rate_on_originated_pct = net_principal_loss / funded_defaulted      (loss vs the amount lent)
--- Recoveries in this data are gross (collection fees are not taken off), so LGD is slightly too low.
--- The 40 'Default' loans are not written off yet; their outstanding balance counts as a loss here.
+-- Exposure and loss by issue year and grade
+--   originated_exposure = all money lent
+--   active_exposure     = still owed on open loans
+--   exposure_at_default = still owed when the loan defaulted (funded_amnt - total_rec_prncp)
+--   net_principal_loss  = exposure_at_default - recoveries
+--   lgd_pct             = net_principal_loss / exposure_at_default
+-- Recoveries include collection fees, so LGD is slightly understated
 CREATE OR ALTER VIEW analytics.vw_exposure_loss AS
 WITH agg AS (
     SELECT

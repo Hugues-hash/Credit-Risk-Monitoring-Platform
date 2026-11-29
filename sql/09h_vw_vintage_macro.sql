@@ -1,11 +1,8 @@
 USE credit_risk_db;
 GO
 
--- Each issue-quarter cohort next to the economy at the time it was issued (FRED data).
--- One row per issue quarter, all grades together.
--- Use it to ask: were loans issued in weaker or stronger economic times riskier?
--- Remember the maturity caveat: 2017-2018 cohorts have low observed default rates because
--- most of their loans are still open.
+-- Default rates per issue quarter next to unemployment, Fed funds rate and inflation for that quarter
+-- 2017-2018 default rates are low because most of those loans are still open
 CREATE OR ALTER VIEW analytics.vw_vintage_macro AS
 WITH cohorts AS (
     SELECT

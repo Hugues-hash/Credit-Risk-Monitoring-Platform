@@ -1,8 +1,7 @@
 USE credit_risk_db;
 GO
 
--- Delinquency buckets: open loans only (is_default IS NULL), one row per loan_status.
--- active_balance = principal still owed (out_prncp). Shares add up to 100% across the 4 buckets.
+-- Open loans and balance owed per loan_status (Current, Grace, Late 16-30, Late 31-120)
 CREATE OR ALTER VIEW analytics.vw_delinquency_buckets AS
 WITH agg AS (
     SELECT

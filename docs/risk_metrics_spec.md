@@ -1,33 +1,14 @@
-# Risk Metrics Specification
+# Risk Metrics
 
-What we measure about the loan book, why each measure matters, and exactly how it is calculated.
-
-## Why this layer exists
-
-The warehouse holds 2.26 million loans, one row each. A risk manager does not want to read loans one at a time. They want answers to a few questions:
-
-1. **How many loans go bad?** → default rates
-2. **Who is falling behind right now?** → delinquency buckets and funnel
-3. **Are newer loans better or worse than older ones?** → vintage cohorts and curves
-4. **How much money is at risk, and how much have we lost?** → exposure and loss
-5. **Are we too dependent on one state, purpose or risk grade?** → concentration risk
-6. **Does the economy explain any of this?** → vintages next to macro data
-
-Each answer is a SQL **view** in the `analytics` schema. A view is a saved query that recalculates from the warehouse every time it is read. Keeping the calculations in one place means Power BI, Python and anyone running SQL all get **the same numbers**, and a definition only ever has to be changed once.
+The risk metrics are SQL views in the `analytics` schema, built on the warehouse. Power BI reads these views, so every report uses the same numbers.
 
 ```
 warehouse (star schema)  ─┐
-                          ├─>  analytics views  ─>  Power BI dashboard / Python model
+                          ├─>  analytics views  ─>  Power BI
 warehouse.Macro_Monthly  ─┘
 ```
 
-- **Source:** `warehouse.*` (the star schema) and `warehouse.Macro_Monthly` (US economic data from FRED)
-- **Output:** `analytics.*` (eight views, plus one settings table for alert thresholds)
-- **Before you start:** `sql/07_validate_warehouse.sql` must pass
-- **Checks:** `sql/10_validate_analytics.sql`
-- **Data date:** the data ends on **2019-03-01** (the latest payment date). "Today" in this document means that date.
-
----
+The data ends on **2019-03-01** (the latest payment date). "Today" below means that date.
 
 ## Run order
 
@@ -36,258 +17,144 @@ warehouse.Macro_Monthly  ─┘
 | 1 | `python/stage_macro_data.py` | Loads `data/macro_fred_combined.csv` into `staging.stg_macro_fred` |
 | 2 | `sql/08_load_macro.sql` | Builds `warehouse.Macro_Monthly` (156 months, 2007–2019) |
 | 3 | `sql/09_analytics_schema.sql` | Creates the `analytics` schema and `analytics.risk_thresholds` |
-| 4 | `sql/09a` to `09h` | Create the eight views (any order) |
-| 5 | `sql/10_validate_analytics.sql` | Runs every check. All rows must say PASS |
+| 4 | `sql/09a` to `09h` | Create the eight views |
+| 5 | `sql/10_validate_analytics.sql` | Runs the checks. All rows must say PASS |
 
-Re-running the warehouse scripts (`04`–`07`) does not break the views. They pick up the new data on their own.
+The views read the warehouse every time they are queried, so reloading the warehouse (`05`–`06`) updates them automatically.
 
----
-
-## Two words used everywhere: closed and open loans
+## Closed and open loans
 
 | | Meaning | `is_default` | Used for |
 |---|---|---|---|
-| **Closed loan** | The loan is finished: paid off or defaulted | 0 or 1 | Default rates, because the outcome is known |
-| **Open (active) loan** | The borrower is still paying, or is late | empty (NULL) | Money at risk today, delinquency |
+| Closed | Paid off or defaulted | 0 or 1 | Default rates |
+| Open | Still paying, or late | NULL | Money owed today, delinquency |
 
-Mixing the two is the most common mistake in credit reporting. An open loan has not defaulted *yet*, so counting it as "not defaulted" makes the book look safer than it is.
+Default rates only use closed loans. An open loan hasn't defaulted *yet*, so counting it as "not defaulted" would make the rate too low.
 
-### A rule for every rate
+Every rate is calculated as total ÷ total, never as an average of percentages. The views write `100e0 * a / b` because SQL Server divides whole numbers as whole numbers (`1 / 4` = `0`).
 
-Every percentage is a **ratio of totals**: add up the top, add up the bottom, then divide. Never take the average of percentages, because small groups would count as much as big ones. In SQL the views write `100e0 * top / bottom`. The `e0` forces decimal maths: without it, SQL Server divides whole numbers as whole numbers, and `SUM(is_default) / COUNT(is_default)` would give 0.
+## 1. Default rates: `vw_default_rates`
 
----
+One row per dimension and segment: `overall`, `grade`, `sub_grade`, `term_months`, `purpose`, `home_ownership`.
 
-## 1. Default rate: `analytics.vw_default_rates`
+| Column | Formula |
+|---|---|
+| `default_rate_count_pct` | defaulted loans ÷ closed loans |
+| `default_rate_dollar_pct` | amount lent on defaulted loans ÷ amount lent on closed loans |
+| `maturity_rate_pct` | closed loans ÷ all loans |
 
-**Why it matters.** This is the headline credit risk number: of the loans whose story is over, how many ended badly? It shows whether each grade, term or purpose is as risky as its pricing assumes.
-
-**Definition.** Closed loans only. Two versions answer two different questions:
-
-```
-default_rate_count_pct  = defaulted loans ÷ closed loans × 100
-                          "What share of borrowers failed?"
-
-default_rate_dollar_pct = amount lent on defaulted loans ÷ amount lent on closed loans × 100
-                          "What share of the money went to borrowers who failed?"
-
-maturity_rate_pct       = closed loans ÷ all loans × 100
-                          "How final is this rate?"
-```
-
-If big loans default more often than small ones, the dollar rate is higher than the count rate. The **maturity rate** is a warning label. When few loans in a group have closed, the ones that have are mostly early payoffs, so the default rate is not final yet and usually rises later.
-
-**Grain.** One row per `(dimension, segment)`. The dimensions are `overall`, `grade`, `sub_grade`, `term_months`, `purpose` and `home_ownership`.
-
-**Today:**
+A low maturity rate means most loans in that group are still open, so its default rate will probably go up.
 
 | | Count | Dollar | Maturity |
 |---|---:|---:|---:|
 | All loans | 19.98% | 21.56% | 59.63% |
 | 36-month loans | 16.02% | 16.09% | 63.56% |
 | 60-month loans | 32.45% | 32.22% | 49.91% |
-| Grade A → Grade G | 6.04% → 49.67% | 5.98% → 49.61% | |
+| Grade A → G | 6.04% → 49.67% | 5.98% → 49.61% | |
 
-Risk rises steadily from grade A to grade G, which is what a working grading system should show.
+## 2. Delinquency buckets: `vw_delinquency_buckets`
 
----
+Open loans only, one row per `loan_status`. The balance is `out_prncp`, the principal still owed.
 
-## 2. Delinquency buckets: `analytics.vw_delinquency_buckets`
+| `loan_status` | Risk tier | Loans | Balance | Share of balance |
+|---|---|---:|---:|---:|
+| Current | Performing | 878,317 | $9.13B | 95.96% |
+| In Grace Period | Early warning (1–15 days) | 8,436 | $92.0M | 0.97% |
+| Late (16-30 days) | Moderate delinquency | 4,349 | $47.9M | 0.50% |
+| Late (31-120 days) | Severe delinquency | 21,467 | $244.2M | 2.57% |
 
-**Why it matters.** Defaults are *past* losses. Delinquency is the warning *before* the loss: a borrower who is late today is far more likely to default next. This view shows how much of the live book is already slipping.
+## 3. Delinquency funnel: `vw_delinquency_funnel`
 
-**Definition.** Open loans only, grouped by how late they are. The balance is `out_prncp`, the principal still owed.
+One row for all open loans.
 
-```
-share_of_active_balance_pct = bucket balance ÷ total open balance × 100
-```
+| Column | Formula | Today |
+|---|---|---:|
+| `delinquency_rate_pct` | grace + late balance ÷ open balance | 4.04% |
+| `dpd_31_plus_rate_pct` | 31–120 days late balance ÷ open balance | 2.57% |
+| `severe_to_total_delinquency_pct` | 31–120 days late balance ÷ grace + late balance | 63.57% |
+| `ratio_16_30_to_grace`, `ratio_31_120_to_16_30` | each bucket's balance ÷ the one before | |
 
-**Grain.** One row per `loan_status`.
+Banks usually track **roll rates** (how many late loans get later the next month). That needs a monthly history of each loan, and our data has one row per loan, so the funnel is used instead. The two ratios are not roll rates: the buckets cover 15, 15 and 90 days, so the last one is bigger partly because it is longer.
 
-**Today:**
+## 4. Vintage cohorts: `vw_vintage_cohorts`
 
-| Order | `loan_status` | Risk tier | Loans | Balance | Share of balance |
-|---:|---|---|---:|---:|---:|
-| 1 | Current | Performing | 878,317 | $9.13B | 95.96% |
-| 2 | In Grace Period | Early warning (1–15 days late) | 8,436 | $92.0M | 0.97% |
-| 3 | Late (16-30 days) | Moderate delinquency | 4,349 | $47.9M | 0.50% |
-| 4 | Late (31-120 days) | Severe delinquency (close to default) | 21,467 | $244.2M | 2.57% |
+Loans grouped by issue quarter and grade, with loans, amount lent, maturity, default rates, average FICO and average interest rate. Counts and amounts can be added across grades; averages need to be weighted by `originated_loans`.
 
----
-
-## 3. Delinquency funnel: `analytics.vw_delinquency_funnel`
-
-**Why it matters.** Banks normally track **roll rates**: the share of late loans that get even later the next month. Roll rates show how fast trouble is spreading. They need a monthly history of every loan, and our data has only one row per loan at a single date, so true roll rates are impossible. The funnel is the closest stand-in (a **proxy**): it summarises the whole delinquency picture in one row.
-
-**Definition.** One row for the whole open book:
-
-```
-delinquency_rate_pct            = (grace + late 16-30 + late 31-120 balance) ÷ open balance × 100
-                                  "How much of the live book is behind at all?"
-
-dpd_31_plus_rate_pct            = late 31-120 balance ÷ open balance × 100
-                                  "How much is more than 30 days late?" (the industry's standard stress figure)
-
-severe_to_total_delinquency_pct = late 31-120 balance ÷ all late-and-grace balance × 100
-                                  "Of the trouble, how much is serious?"
-
-ratio_16_30_to_grace            = late 16-30 balance ÷ grace balance
-ratio_31_120_to_16_30           = late 31-120 balance ÷ late 16-30 balance
-```
-
-**Today:** delinquency rate **4.04%**, 31+ DPD rate **2.57%**, severe-to-total **63.57%**.
-
-**Careful:** the two stage ratios are **not** roll rates. The buckets cover different numbers of days (15, 15 and 90), so the 31–120 bucket is bigger partly because it covers six times as many days. Compare these ratios over time, not against each other.
-
----
-
-## 4. Vintage cohorts: `analytics.vw_vintage_cohorts`
-
-**Why it matters.** A **vintage** (or cohort) is a group of loans issued in the same period. Comparing vintages shows whether the lender's standards loosened or tightened over time. A worse vintage often means risky lending months or years before the losses appear.
-
-**Definition.** Loans grouped by the quarter they were issued, split by grade:
-
-```
-originated_loans, funded_exposure  how much was lent
-maturity_rate_pct                  closed loans ÷ all loans × 100
-default_rate_count_pct             defaulted ÷ closed × 100
-default_rate_dollar_pct            amount lent on defaulted ÷ amount lent on closed × 100
-avg_fico_score, avg_int_rate       borrower quality and pricing at the time of lending
-```
-
-**Grain.** One row per `(issue_year, issue_quarter, grade)`. Counts and amounts can be added across grades. To combine the averages, weight them by `originated_loans`.
-
-**Today:**
-
-| Issue year | Loans | Maturity | Default rate (closed loans) |
+| Issue year | Loans | Maturity | Default rate |
 |---|---:|---:|---:|
 | 2012 | 53,367 | 100.0% | 16.20% |
 | 2015 | 421,095 | 89.2% | 20.19% |
 | 2017 | 443,579 | 38.2% | 23.13% |
 | 2018 | 495,242 | 11.4% | 15.76% |
 
-The 2018 rate looks good only because 89% of those loans are still open. The vintage curves (next) fix this.
+The 2018 rate looks low only because 89% of those loans are still open.
 
----
+## 5. Vintage curves: `vw_vintage_curves`
 
-## 5. Vintage curves: `analytics.vw_vintage_curves`
+For each issue year, the share of all its loans that had defaulted by each month after issue (0 to 72). This compares years at the same age, which is fairer than comparing a 6-year-old group with a 1-year-old one.
 
-**Why it matters.** Comparing a 6-year-old cohort with a 1-year-old one is unfair, because the old one has had far more time to default. Vintage curves compare cohorts **at the same age**. This is the standard way to tell whether newer lending is really better or worse.
+Example: 24 months after issue, 11.55% of 2012 loans had defaulted, against 13.65% of 2016 loans.
 
-**Definition.** For each issue-year cohort and each **month on book** (months since issue, 0 to 72):
+Limits:
+- There is no default date in the data, so the last payment date is used (month 0 if the borrower never paid). The real charge-off is a few months later, but every year is shifted the same way.
+- A month is only shown when every loan of that year is at least that old on 2019-03-01. So 2017 stops at month 15 and 2018 at month 3.
 
-```
-cumulative_default_rate_pct = loans in the cohort that defaulted by month m ÷ all loans in the cohort × 100
-```
+## 6. Exposure and loss: `vw_exposure_loss`
 
-**Grain.** One row per `(issue_year, months_on_book)`.
-
-**Today:** 24 months after issue, 11.55% of the 2012 loans had defaulted, against 13.65% of the 2016 loans. Later lending was riskier at the same age.
-
-**How it works, and its limits:**
-- The data has no default date, so the **last payment date** is used as the month of default (month 0 if the borrower never paid). The real write-off comes a few months later, so the curves are shifted slightly early. Every cohort is shifted the same way, so comparisons still hold.
-- A point is shown only when **every** loan in the cohort is at least that old on the data date. This is why 2017 stops at month 15 and 2018 at month 3.
-- Near the end of each curve, some loans that will default are still marked Late, so the last few points are slightly low.
-
----
-
-## 6. Exposure and loss: `analytics.vw_exposure_loss`
-
-**Why it matters.** Rates say *how often* loans fail. Exposure and loss say *how much money* is involved. Banks size their capital and provisions using three ideas: how likely a default is (PD), how much is owed when it happens (**EAD**), and how much of that is lost (**LGD**). This view gives the last two for defaulted loans, and the live money at risk for open loans.
-
-**Definition.** Three kinds of exposure, always kept apart so historical volume is never confused with money at risk:
+One row per issue year and grade.
 
 | Column | Meaning | Today |
 |---|---|---:|
-| `originated_exposure` | Everything ever lent (`funded_amnt`) | $34.00B |
-| `active_exposure` | Still owed on open loans today (`out_prncp`) | $9.51B |
-| `exposure_at_default` | Still owed when each defaulted loan defaulted (`funded_amnt − total_rec_prncp`) | $3.00B |
+| `originated_exposure` | All money lent (`funded_amnt`) | $34.00B |
+| `active_exposure` | Still owed on open loans (`out_prncp`) | $9.51B |
+| `exposure_at_default` | Still owed when a loan defaulted (`funded_amnt − total_rec_prncp`) | $3.00B |
+| `recoveries` | Collected after default | $325M |
+| `net_principal_loss` | `exposure_at_default − recoveries` | $2.68B |
+| `lgd_pct` | `net_principal_loss ÷ exposure_at_default` | 89.18% |
+| `loss_rate_on_originated_pct` | `net_principal_loss ÷ amount lent on defaulted loans` | |
 
-Loss on defaulted loans:
+LGD divides by what was still owed, not the original loan, because borrowers repay part of the loan before defaulting. An LGD of 89% means the lender gets back about 11 cents per dollar owed, which is normal for unsecured loans.
 
-```
-net_principal_loss          = exposure_at_default − recoveries
-                              "Money actually lost after collections"
+Notes:
+- Recoveries include collection fees, so the real LGD is a bit higher.
+- On 996 defaulted loans, recoveries are larger than the amount owed, so they show a small negative loss. Left as in the source.
+- The 40 loans with status `Default` are not written off yet. Their balance ($383K) is counted as loss.
 
-lgd_pct                     = net_principal_loss ÷ exposure_at_default × 100
-                              "Loss given default: of what was still owed, how much was never recovered?"
+## 7. Concentration risk: `vw_concentration_risk`
 
-loss_rate_on_originated_pct = net_principal_loss ÷ amount lent on defaulted loans × 100
-                              "Loss as a share of the original loan amount"
-```
+The share of the book in each `addr_state`, `grade`, `grade_group` (A-D or E-G), `purpose` and `home_ownership`. Shares add up to 100% within each dimension.
 
-LGD divides by what was **still owed**, not by the original loan, because borrowers repay part of the loan before they default. Dividing by the original amount would understate LGD (64% instead of 89%).
+| Column | Formula |
+|---|---|
+| `funded_share_pct` | segment amount lent ÷ total amount lent |
+| `active_share_pct` | segment open balance ÷ total open balance |
+| `is_breach` | 1 when `active_share_pct` is above the limit in `analytics.risk_thresholds` |
 
-**Grain.** One row per `(issue_year, grade)`. Add rows up for any total.
+The limits are set 1.5–2 points above today's level, so a breach means concentration is growing. They are a first guess, to be agreed in Phase 5.
 
-**Today:** recoveries $325M, net principal loss **$2.68B**, LGD **89.18%**. Once a borrower defaults, the lender gets back only about 11 cents of each dollar still owed, which is typical for unsecured loans (there is no house or car to sell).
-
-**Notes:**
-- Recoveries in the data are **gross**: collection fees are not deducted, so the real LGD is slightly higher.
-- On 996 defaulted loans, recoveries are larger than the exposure at default (recoveries can include interest and fees), so those loans show a small negative loss. This is left as it is in the source.
-- The 40 loans with status `Default` are not written off yet. Their remaining balance ($383K) is counted as loss.
-
----
-
-## 7. Concentration risk: `analytics.vw_concentration_risk`
-
-**Why it matters.** Even good loans become dangerous if too many sit in one place. If a large share of the book is in California, a California recession hits the whole portfolio at once. Concentration limits keep the book spread out, and breaching one is a classic **early warning**.
-
-**Definition.** The share of the book in each segment, for two exposure bases:
-
-```
-funded_share_pct = segment amount lent ÷ total amount lent × 100     (history)
-active_share_pct = segment open balance ÷ total open balance × 100   (today's risk, used for flags)
-is_breach        = 1 when active_share_pct > threshold_pct
-```
-
-**Grain.** One row per `(dimension, segment)`. The dimensions are `addr_state`, `grade`, `grade_group` (A-D or E-G), `purpose` and `home_ownership`. Shares add up to 100% within each dimension.
-
-**Thresholds.** They live in the table `analytics.risk_thresholds`, so they can be changed without editing the view. The starting values sit about 1.5–2 points above today's level. A flag therefore means "concentration is growing", not "this is how the book always looks". A limit that is always breached is just noise.
-
-| Rule | Flag when | Today | Breach |
+| Rule | Breach when | Today | Breach |
 |---|---|---:|---|
-| `STATE_SINGLE` | Any one state is above 15% of the open balance | CA 13.28% | No |
-| `PURPOSE_SINGLE` | Any one purpose is above 60% | debt_consolidation 58.42% | No |
-| `GRADE_EFG` | Grades E + F + G together are above 8% | 6.47% | No |
+| `STATE_SINGLE` | Any state above 15% | CA 13.28% | No |
+| `PURPOSE_SINGLE` | Any purpose above 60% | debt_consolidation 58.42% | No |
+| `GRADE_EFG` | Grades E + F + G above 8% | 6.47% | No |
 
-The final levels are a risk decision for Phase 5 (early warnings).
+## 8. Vintages and the economy: `vw_vintage_macro`
 
----
+One row per issue quarter: the default rates and maturity from the cohorts view, next to the average unemployment rate, Fed funds rate and inflation in that quarter. The same maturity warning applies to 2017–2018.
 
-## 8. Vintages and the economy: `analytics.vw_vintage_macro`
+## Checks
 
-**Why it matters.** Borrowers default more when the economy is weak: jobs are lost, or rates and prices rise. Putting each cohort next to the economic conditions of its time shows how much of the risk comes from the borrowers and how much from the times they borrowed in. It also links the loan data to the macro data, as the project plan requires.
+`sql/10_validate_analytics.sql` recalculates the numbers from `filtered.loans`, which the views don't use, and prints PASS or FAIL.
 
-**Definition.** For each issue quarter (all grades together):
+**A. Totals add up**
+- Bucket balances and counts = all open loans
+- Concentration shares = 100% in each dimension
+- Cohorts = 2,260,668 loans and $34,004,208,600 lent
+- Exposure totals = amount lent and bucket balances
+- Closed loans in the default rates = 1,348,099, so no open loans are included
+- For 2007–2012 (all closed), the curve at month 72 = all defaults of that year
 
-```
-default_rate_count_pct, default_rate_dollar_pct, maturity_rate_pct   as in the vintage cohorts
-unemployment_rate   average % unemployed in the issue quarter
-fed_funds_rate      average US central bank rate in the issue quarter
-inflation_rate      average yearly price growth (CPI) in the issue quarter
-```
-
-**Grain.** One row per issue quarter.
-
-The maturity warning applies here too: the 2017–2018 default rates are not final.
-
----
-
-## How we check the views
-
-`sql/10_validate_analytics.sql` recalculates everything from `filtered.loans`, the cleaned table, which the views never read. Two separate routes giving the same answer is strong evidence that the logic is right. It prints PASS or FAIL for each check.
-
-### A. Totals add up (conservation checks)
-
-- The bucket balances add up to all open-loan `out_prncp`, and the bucket counts add up to all open loans.
-- The concentration shares add up to 100% within each dimension, for both bases.
-- The cohort loans add up to 2,260,668, and the amounts lent to $34,004,208,600.
-- The exposure view's totals match the amount lent and the bucket balances.
-- The overall closed loans equal the loans with an outcome (1,348,099), so no open loans leak into default rates.
-- For the fully closed cohorts (2007–2012), the end of each vintage curve equals the cohort's total defaults.
-
-### B. Hand check on one small slice: Grade G loans issued in 2015
+**B. Hand check: Grade G loans issued in 2015**
 
 | Item | Value |
 |---|---:|
@@ -296,35 +163,20 @@ The maturity warning applies here too: the 2017–2018 default rates are not fin
 | Default rate, count | 54.1667% |
 | Default rate, dollar | 54.0137% |
 | Amount lent | $44,267,125.00 |
-| Recoveries on defaulted loans | $2,127,014.44 |
+| Recoveries | $2,127,014.44 |
 | Net principal loss | $15,521,707.87 |
 | LGD | 87.9481% |
 | Loss rate on originated | 74.6101% |
 
-### Results (2026-11-19)
-
-- `10_validate_analytics.sql`: **36 of 36 checks pass**. Amounts and counts match exactly, and percentages differ by at most 0.0002 points from rounding.
-- The 2,167 slice rows were also exported to CSV and recalculated outside SQL, in pandas. Every figure in the table above matched exactly.
-- Sabiha re-runs the slice check her own way (Excel or her own query) before Power BI is connected.
-
-### Pass conditions
-
-| Check | Pass condition |
-|---|---|
-| Dollar totals | Exact match ($0.00 difference) |
-| Loan counts | Exact match (0 difference) |
-| Percentages and rates | Within ±0.01 points (rounding only) |
-| Open vs closed loans | No open loan in any default-rate calculation |
-
----
+**Result (2026-11-19):** 36 of 36 checks pass. Amounts and counts match exactly; percentages differ by at most 0.0002 from rounding.
 
 ## Known limits
 
-| Limit | Effect | How we handle it |
+| Limit | Effect | Handling |
 |---|---|---|
-| One row per loan at a single date | No true roll rates, no exact default dates | Delinquency funnel instead of roll rates; last payment date stands in for the default date |
-| 40% of loans still open | Default rates are not final for recent and 60-month loans | `maturity_rate_pct` shown next to every rate; vintage curves compare cohorts at the same age |
-| Gross recoveries | LGD slightly understated | Noted; no collection-fee column is kept |
-| Thresholds are a first guess | Flags may need tuning | Kept in `analytics.risk_thresholds`; to be agreed in Phase 5 |
+| One row per loan, at one date | No roll rates, no default dates | Delinquency funnel; last payment date as default date |
+| 40% of loans still open | Default rates not final for recent and 60-month loans | `maturity_rate_pct` next to every rate; vintage curves |
+| Recoveries include fees | LGD slightly low | Noted |
+| Limits are a first guess | Flags may need changing | Stored in `analytics.risk_thresholds`, agreed in Phase 5 |
 
-See `docs/project_glossary.md` for every term used here.
+Terms are explained in `docs/project_glossary.md`.
