@@ -1,31 +1,57 @@
 table Fact_Loan_Performance
 	lineageTag: f8c0ea80-44de-4f0c-b95a-60f475ed2389
 
-	measure 'Total Loans' = COUNTROWS(Fact_Loan_Performance)
+	measure 'Closed Loans' = COUNT(Fact_Loan_Performance[is_default])
+		formatString: #,0
 		lineageTag: f974d310-5001-49ff-91e6-841b9c1b2477
+
+	measure 'Total Loans' = COUNTROWS(Fact_Loan_Performance)
+		formatString: #,0
+		lineageTag: 8786bbff-82df-476d-a51d-fc02d776b253
+
+	measure 'Total Funded' = SUM(Fact_Loan_Performance[funded_amnt])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 981e604e-8559-4c6d-a815-cdc64bcfab97
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure Defaults = CALCULATE(COUNTROWS(Fact_Loan_Performance), Fact_Loan_Performance[is_default] = 1)
+		formatString: #,0
+		lineageTag: a455b9ac-b534-4900-bab7-33ca5e5e8f17
+
+	measure 'Default Rate' = DIVIDE([Defaults], [Closed Loans])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 90ffc21b-705a-411d-806f-3e4b98e79547
+
+	measure 'Active Balance' = CALCULATE(SUM(Fact_Loan_Performance[out_prncp]), ISBLANK(Fact_Loan_Performance[is_default]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 560809ac-0f09-4a81-b0a9-a9c356406f45
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	column loan_fact_key
 		dataType: int64
 		isHidden
 		formatString: 0
 		lineageTag: ff645a4e-38ef-43e5-b288-b072fe3bfeb6
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: loan_fact_key
 
 		changedProperty = IsHidden
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column loan_id
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 0cb3f32f-e940-4633-83eb-1f6868af97ee
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: loan_id
 
 		changedProperty = IsHidden
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column borrower_key
 		dataType: int64
@@ -217,6 +243,7 @@ table Fact_Loan_Performance
 
 	column fico_score
 		dataType: double
+		formatString: 0
 		lineageTag: 470cb827-eb5c-497d-924e-a0dbb4f91546
 		summarizeBy: sum
 		sourceColumn: fico_score
@@ -224,8 +251,6 @@ table Fact_Loan_Performance
 		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column credit_history_months
 		dataType: int64

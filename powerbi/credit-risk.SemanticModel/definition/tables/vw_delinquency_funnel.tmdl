@@ -1,0 +1,135 @@
+table vw_delinquency_funnel
+	lineageTag: d83508ee-7376-4d66-9b2d-7cffc2051493
+
+	column active_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b57a959e-f5c1-414f-b5f9-55583fc941b3
+		summarizeBy: sum
+		sourceColumn: active_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column current_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2974d621-53b8-4728-ac71-ba6a1a29c924
+		summarizeBy: sum
+		sourceColumn: current_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column grace_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 2b841ce3-f54e-493c-b349-1d28ea652292
+		summarizeBy: sum
+		sourceColumn: grace_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column late_16_30_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 26ada614-81f0-4289-9d22-4453a431d756
+		summarizeBy: sum
+		sourceColumn: late_16_30_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column late_31_120_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: c7daccca-15ea-4170-abbd-92465bc9b60c
+		summarizeBy: sum
+		sourceColumn: late_31_120_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column delinquent_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a84fd5b9-ceb9-47d4-b5c4-b53a37d0c98e
+		summarizeBy: sum
+		sourceColumn: delinquent_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column delinquency_rate_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 4113a83b-2ece-4b45-a736-c83f1bd5163e
+		summarizeBy: sum
+		sourceColumn: delinquency_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column dpd_31_plus_rate_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: cd040a0e-a4e5-490f-9343-1832396694dd
+		summarizeBy: sum
+		sourceColumn: dpd_31_plus_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column severe_to_total_delinquency_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 48335964-dff4-459d-993b-8d32d5511edc
+		summarizeBy: sum
+		sourceColumn: severe_to_total_delinquency_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column ratio_16_30_to_grace
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: a05ca7f3-6dc6-4762-8b7e-e2b16c57ad26
+		summarizeBy: sum
+		sourceColumn: ratio_16_30_to_grace
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column ratio_31_120_to_16_30
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 67bdb1d0-1de5-4b16-85f7-fc4d727c6839
+		summarizeBy: sum
+		sourceColumn: ratio_31_120_to_16_30
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition vw_delinquency_funnel = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "analytics", Item = "vw_delinquency_funnel"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+

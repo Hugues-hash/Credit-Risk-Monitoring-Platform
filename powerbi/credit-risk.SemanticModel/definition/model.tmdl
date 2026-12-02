@@ -9,9 +9,9 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 
-annotation PBI_QueryOrder = ["Dim_Borrower","Dim_Date","Dim_Geography","Dim_Loan","Dim_Status","Fact_Loan_Performance"]
+annotation PBI_QueryOrder = ["Dim_Borrower","Dim_Date","Dim_Geography","Dim_Loan","Dim_Status","Fact_Loan_Performance","vw_concentration_risk","vw_default_rates","vw_delinquency_buckets","vw_delinquency_funnel","vw_exposure_loss","vw_vintage_cohorts","vw_vintage_curves","vw_vintage_macro","Macro_Monthly"]
 
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_ProTooling = ["DevMode","DaxQueryView_Desktop"]
 
 ref table Dim_Borrower
 ref table Dim_Date
@@ -19,6 +19,17 @@ ref table Dim_Geography
 ref table Dim_Loan
 ref table Dim_Status
 ref table Fact_Loan_Performance
+ref table vw_concentration_risk
+ref table vw_default_rates
+ref table vw_delinquency_buckets
+ref table vw_delinquency_funnel
+ref table vw_exposure_loss
+ref table vw_vintage_cohorts
+ref table vw_vintage_curves
+ref table vw_vintage_macro
+ref table Macro_Monthly
+ref table DateTableTemplate_706ecea2-05f2-4853-a357-3a2fa8b4689a
+ref table LocalDateTable_23babc75-1f24-42c2-9a78-2618bc82e855
 
 ref cultureInfo en-US
 

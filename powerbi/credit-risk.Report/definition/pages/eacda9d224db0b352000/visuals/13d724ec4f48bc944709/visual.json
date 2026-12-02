@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "13d724ec4f48bc944709",
+  "position": {
+    "x": 838.33333333333337,
+    "y": 113.33333333333334,
+    "z": 1,
+    "height": 426.66666666666669,
+    "width": 478.33333333333337
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_vintage_curves"
+                        }
+                      },
+                      "Property": "cumulative_default_rate_pct"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(vw_vintage_curves.cumulative_default_rate_pct)",
+              "nativeQueryRef": "Sum of cumulative_default_rate_pct"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

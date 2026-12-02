@@ -1,0 +1,157 @@
+table vw_exposure_loss
+	lineageTag: ccaf4c57-0f66-46d2-a3eb-5baccc993acb
+
+	column issue_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 3dfc9e16-13f9-47d9-9459-bffc54434b14
+		summarizeBy: sum
+		sourceColumn: issue_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column grade
+		dataType: string
+		lineageTag: bf45f72d-ef40-4adf-932b-2319668a268d
+		summarizeBy: none
+		sourceColumn: grade
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: a68dbcaf-89d5-4c01-86c2-fc5573a0e5ab
+		summarizeBy: sum
+		sourceColumn: total_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column originated_exposure
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 990fc0ab-5be8-4751-93bd-a9d8a0ae9b39
+		summarizeBy: sum
+		sourceColumn: originated_exposure
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column active_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: c7208c50-076e-4b49-94bd-a2f7655932ac
+		summarizeBy: sum
+		sourceColumn: active_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_exposure
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: a281cf1a-774c-4b8b-9e8d-0242c49d21e0
+		summarizeBy: sum
+		sourceColumn: active_exposure
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column defaulted_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: 88d1f921-206f-4ebd-adc9-90a397f0f4ad
+		summarizeBy: sum
+		sourceColumn: defaulted_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column funded_defaulted
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 888ca2bc-a249-4173-8abb-5252cae557d4
+		summarizeBy: sum
+		sourceColumn: funded_defaulted
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column principal_repaid_before_default
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 6d6211c2-4eb5-438f-9a7f-cf4a8b0af521
+		summarizeBy: sum
+		sourceColumn: principal_repaid_before_default
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column exposure_at_default
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 6bd41cae-adb6-4f0f-9ed8-a52951c26276
+		summarizeBy: sum
+		sourceColumn: exposure_at_default
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column recoveries
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 34b9d73b-7201-4658-9e2d-61e04fd83325
+		summarizeBy: sum
+		sourceColumn: recoveries
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column net_principal_loss
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 340d8989-7509-48fd-9e7c-38870bd722e4
+		summarizeBy: sum
+		sourceColumn: net_principal_loss
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column lgd_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 0e4d95fc-da44-473e-b966-fed6bfc4b7dd
+		summarizeBy: sum
+		sourceColumn: lgd_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column loss_rate_on_originated_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 935fcc69-4da1-4676-b56c-b35650ef24a0
+		summarizeBy: sum
+		sourceColumn: loss_rate_on_originated_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition vw_exposure_loss = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "analytics", Item = "vw_exposure_loss"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+

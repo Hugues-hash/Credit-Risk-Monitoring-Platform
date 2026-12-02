@@ -1,0 +1,144 @@
+table vw_vintage_macro
+	lineageTag: 3a3aa161-d441-4022-abf4-3f3e7f99b4b5
+
+	column issue_year
+		dataType: int64
+		formatString: 0
+		lineageTag: c63f3dc3-fd89-44f0-9af9-8d4bb96b3497
+		summarizeBy: sum
+		sourceColumn: issue_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column issue_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: f55ed6b3-4cd0-4bca-a264-599f1fd8aaec
+		summarizeBy: sum
+		sourceColumn: issue_quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column cohort
+		dataType: string
+		lineageTag: d63f07ec-c55e-4b2d-b726-31e7b069df77
+		summarizeBy: none
+		sourceColumn: cohort
+
+		annotation SummarizationSetBy = Automatic
+
+	column originated_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: a17fc1d3-be84-4dc8-9a5e-d25f37524c45
+		summarizeBy: sum
+		sourceColumn: originated_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column funded_exposure
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 73fc8284-f6fd-409c-b75d-5e04b4a233b4
+		summarizeBy: sum
+		sourceColumn: funded_exposure
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column closed_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: f631c3ca-d6c7-47dc-922b-630c4d809860
+		summarizeBy: sum
+		sourceColumn: closed_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column defaulted_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: a7e8499e-9a83-4137-a1b4-80029031233a
+		summarizeBy: sum
+		sourceColumn: defaulted_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column maturity_rate_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: dc7f9a7b-3521-4919-be5e-8f8a81fcd31b
+		summarizeBy: sum
+		sourceColumn: maturity_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column default_rate_count_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 6d3657ab-1dae-4149-aa24-00c9b367dbbc
+		summarizeBy: sum
+		sourceColumn: default_rate_count_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column default_rate_dollar_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: ac83bbb9-c8e7-4ae9-998d-cc69bde94398
+		summarizeBy: sum
+		sourceColumn: default_rate_dollar_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column unemployment_rate
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: e5c85567-9208-494f-9168-4df0ffa6c49d
+		summarizeBy: sum
+		sourceColumn: unemployment_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column fed_funds_rate
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 3f87304b-2615-4907-9a64-cd5194ab5852
+		summarizeBy: sum
+		sourceColumn: fed_funds_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column inflation_rate
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: bd21dbc8-2e94-4a93-be53-c4a9f5e01047
+		summarizeBy: sum
+		sourceColumn: inflation_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition vw_vintage_macro = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "analytics", Item = "vw_vintage_macro"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+

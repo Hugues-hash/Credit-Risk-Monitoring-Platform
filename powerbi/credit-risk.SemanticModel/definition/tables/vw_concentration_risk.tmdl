@@ -1,0 +1,120 @@
+table vw_concentration_risk
+	lineageTag: 2a9702ac-b6aa-4901-98ab-549ceae72662
+
+	column dimension
+		dataType: string
+		lineageTag: f5294ba0-6512-4b62-ab29-311afa76bff4
+		summarizeBy: none
+		sourceColumn: dimension
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: ee630a69-85b1-4601-845c-38f2ceafc2c5
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: 921ea2ff-1ad5-4874-962a-28d3943c6fce
+		summarizeBy: sum
+		sourceColumn: loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column funded_exposure
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: cf4e0d1a-d985-48fb-abea-88fbcb1cece0
+		summarizeBy: sum
+		sourceColumn: funded_exposure
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column funded_share_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 4efe0e4f-cc2e-4ef3-8fa2-5d5a1439238a
+		summarizeBy: sum
+		sourceColumn: funded_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column active_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: 382df476-274e-4f72-ace8-e5e64f5ea4b8
+		summarizeBy: sum
+		sourceColumn: active_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_exposure
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 0769274b-25dc-4d15-b4f2-21d5093a57b2
+		summarizeBy: sum
+		sourceColumn: active_exposure
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column active_share_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 848f8570-c57f-47c8-ab09-8d8cb5642f74
+		summarizeBy: sum
+		sourceColumn: active_share_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column rule_code
+		dataType: string
+		lineageTag: 98506f1c-2a40-4424-aa8f-7226faef425e
+		summarizeBy: none
+		sourceColumn: rule_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column threshold_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: bb4b6cb5-bfa9-430e-a30e-53bbc10146cd
+		summarizeBy: sum
+		sourceColumn: threshold_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column is_breach
+		dataType: int64
+		formatString: 0
+		lineageTag: a68c5890-eb16-4547-b682-40dd08e1d5d1
+		summarizeBy: none
+		sourceColumn: is_breach
+
+		annotation SummarizationSetBy = User
+
+	partition vw_concentration_risk = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "analytics", Item = "vw_concentration_risk"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+

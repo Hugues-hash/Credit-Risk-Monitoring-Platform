@@ -42,3 +42,8 @@ relationship ca8cf2a4-e513-4123-8cc5-c6a130c33eaa
 
 	annotation PBI_IsFromSource = FS
 
+relationship 483a340d-72f1-4a5e-8054-d6d2609dea6e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Macro_Monthly.month_start
+	toColumn: LocalDateTable_23babc75-1f24-42c2-9a78-2618bc82e855.Date
+

@@ -1,0 +1,85 @@
+table Macro_Monthly
+	lineageTag: 6a0daf23-d909-41ec-86dd-77671327e994
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 66396c82-c835-4892-82a2-b0d274037f17
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column month_start
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: ae646134-08dc-484d-bbdc-bbc4405ef179
+		summarizeBy: none
+		sourceColumn: month_start
+
+		variation Variation
+			isDefault
+			relationship: 483a340d-72f1-4a5e-8054-d6d2609dea6e
+			defaultHierarchy: LocalDateTable_23babc75-1f24-42c2-9a78-2618bc82e855.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column unemployment_rate
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 9dcc88f4-7fab-4ee9-a17a-6f36c2360e99
+		summarizeBy: sum
+		sourceColumn: unemployment_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column fed_funds_rate
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: ba7a86b0-ab28-4ccd-9e67-45c95d105564
+		summarizeBy: sum
+		sourceColumn: fed_funds_rate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column cpi_index
+		dataType: double
+		lineageTag: c2400afa-1676-4d73-9159-155a6937571c
+		summarizeBy: sum
+		sourceColumn: cpi_index
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cpi_yoy_inflation
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: f960e868-2988-4b40-a333-89be4228311f
+		summarizeBy: sum
+		sourceColumn: cpi_yoy_inflation
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition Macro_Monthly = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "warehouse", Item = "Macro_Monthly"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+

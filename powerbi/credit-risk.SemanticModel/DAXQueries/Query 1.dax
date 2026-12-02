@@ -1,0 +1,17 @@
+DEFINE
+    MEASURE Fact_Loan_Performance[Total Loans] = COUNTROWS(Fact_Loan_Performance)
+    MEASURE Fact_Loan_Performance[Total Funded] = SUM(Fact_Loan_Performance[funded_amnt])
+    MEASURE Fact_Loan_Performance[Closed Loans] = COUNT(Fact_Loan_Performance[is_default])
+    MEASURE Fact_Loan_Performance[Defaults] = CALCULATE(COUNTROWS(Fact_Loan_Performance), Fact_Loan_Performance[is_default] = 1)
+    MEASURE Fact_Loan_Performance[Default Rate] = DIVIDE([Defaults], [Closed Loans])
+    MEASURE Fact_Loan_Performance[Active Balance] = CALCULATE(SUM(Fact_Loan_Performance[out_prncp]), ISBLANK(Fact_Loan_Performance[is_default]))
+
+EVALUATE
+    ROW(
+        "Total Loans", [Total Loans],
+        "Total Funded", [Total Funded],
+        "Closed Loans", [Closed Loans],
+        "Defaults", [Defaults],
+        "Default Rate", [Default Rate],
+        "Active Balance", [Active Balance]
+    )

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "ffecc0ab2338c871d191",
+  "position": {
+    "x": 101.66666666666667,
+    "y": 113.33333333333334,
+    "z": 0,
+    "height": 426.66666666666669,
+    "width": 478.33333333333337
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "vw_delinquency_funnel"
+                        }
+                      },
+                      "Property": "delinquency_rate_pct"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(vw_delinquency_funnel.delinquency_rate_pct)",
+              "nativeQueryRef": "Sum of delinquency_rate_pct"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

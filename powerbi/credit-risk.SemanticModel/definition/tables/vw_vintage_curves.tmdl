@@ -1,0 +1,61 @@
+table vw_vintage_curves
+	lineageTag: 269893a1-45fd-4639-989e-46f86f072288
+
+	column issue_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2ce799a3-a82b-4e41-b325-f73fbb5f6300
+		summarizeBy: sum
+		sourceColumn: issue_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column months_on_book
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e48473a-3152-4220-bb2a-5145846e72fc
+		summarizeBy: sum
+		sourceColumn: months_on_book
+
+		annotation SummarizationSetBy = Automatic
+
+	column originated_loans
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7f2af34b-34dc-4148-b238-f16451b635f4
+		summarizeBy: sum
+		sourceColumn: originated_loans
+
+		annotation SummarizationSetBy = Automatic
+
+	column cumulative_defaults
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8db312f0-6791-4f5e-a487-ed6639f911c8
+		summarizeBy: sum
+		sourceColumn: cumulative_defaults
+
+		annotation SummarizationSetBy = Automatic
+
+	column cumulative_default_rate_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 49b5fa2f-8a88-48fe-ad95-251b0c3c355d
+		summarizeBy: sum
+		sourceColumn: cumulative_default_rate_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition vw_vintage_curves = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "analytics", Item = "vw_vintage_curves"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+

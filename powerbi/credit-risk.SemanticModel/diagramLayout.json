@@ -4,13 +4,13 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 149.50400390625,
+        "x": 1398.2254261363637,
         "y": 0
       },
       "nodes": [
         {
           "location": {
-            "x": 404.28643883938145,
+            "x": 2960.2864388393814,
             "y": 552.65130281214306
           },
           "nodeIndex": "Dim_Borrower",
@@ -23,7 +23,7 @@
         },
         {
           "location": {
-            "x": 50.095128256287467,
+            "x": 2606.0951282562874,
             "y": 405.3576265993587
           },
           "nodeIndex": "Dim_Date",
@@ -35,7 +35,7 @@
         },
         {
           "location": {
-            "x": 404.27742266795462,
+            "x": 2960.2774226679549,
             "y": 0
           },
           "nodeIndex": "Dim_Geography",
@@ -48,7 +48,7 @@
         },
         {
           "location": {
-            "x": 50,
+            "x": 2606,
             "y": 32.660541351338907
           },
           "nodeIndex": "Dim_Loan",
@@ -60,7 +60,7 @@
         },
         {
           "location": {
-            "x": 633.44669503590126,
+            "x": 3189.446695035901,
             "y": 187.80451303694105
           },
           "nodeIndex": "Dim_Status",
@@ -73,7 +73,7 @@
         },
         {
           "location": {
-            "x": 336.21660656848439,
+            "x": 2892.2166065684842,
             "y": 198.13572625967726
           },
           "nodeIndex": "Fact_Loan_Performance",
@@ -83,10 +83,118 @@
             "width": 234
           },
           "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 214.32565140607153
+          },
+          "nodeIndex": "vw_concentration_risk",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 284,
+            "y": 214.32565140607153
+          },
+          "nodeIndex": "vw_default_rates",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 240.32565140607153
+          },
+          "nodeIndex": "vw_delinquency_buckets",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 214.32565140607153
+          },
+          "nodeIndex": "vw_delinquency_funnel",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 214.32565140607153
+          },
+          "nodeIndex": "vw_exposure_loss",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 214.32565140607153
+          },
+          "nodeIndex": "vw_vintage_cohorts",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1704,
+            "y": 264.32565140607153
+          },
+          "nodeIndex": "vw_vintage_curves",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1988,
+            "y": 214.32565140607153
+          },
+          "nodeIndex": "vw_vintage_macro",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2272,
+            "y": 252.32565140607153
+          },
+          "nodeIndex": "Macro_Monthly",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",
-      "zoomValue": 39.0625,
+      "zoomValue": 42.96875,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

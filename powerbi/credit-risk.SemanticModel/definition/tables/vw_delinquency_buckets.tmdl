@@ -1,0 +1,81 @@
+table vw_delinquency_buckets
+	lineageTag: 2dfa4ab4-e364-409c-970a-cf436d164931
+
+	column bucket_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a676f3f-13e9-4355-94fa-424929b92f6b
+		summarizeBy: sum
+		sourceColumn: bucket_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_status
+		dataType: string
+		lineageTag: d0330c5c-3497-4d4c-9b1c-3f6943a4d307
+		summarizeBy: none
+		sourceColumn: loan_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_tier
+		dataType: string
+		lineageTag: 5af85060-3bd0-4f43-877e-c6c327dbb79c
+		summarizeBy: none
+		sourceColumn: risk_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column loan_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 180a5edb-e575-4713-b4e3-c107d71119b0
+		summarizeBy: sum
+		sourceColumn: loan_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column active_balance
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 3f24ffa7-0a0e-4b99-a5f5-125c1ce9a5f7
+		summarizeBy: sum
+		sourceColumn: active_balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column share_of_active_loans_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: c2e82bdf-fabd-4c8f-a3c3-53c6c335162c
+		summarizeBy: sum
+		sourceColumn: share_of_active_loans_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	column share_of_active_balance_pct
+		dataType: double
+		formatString: " 0.00""%"""
+		lineageTag: 92303273-f7b1-4f99-9762-7a738db6e75f
+		summarizeBy: sum
+		sourceColumn: share_of_active_balance_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	partition vw_delinquency_buckets = m
+		mode: import
+		source =
+				let
+				  Source = Sql.Database("localhost\SQLEXPRESS", "credit_risk_db"),
+				  #"Navigation 1" = Source{[Schema = "analytics", Item = "vw_delinquency_buckets"]}[Data]
+				in
+				  #"Navigation 1"
+
+	changedProperty = Name
+
